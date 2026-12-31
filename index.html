@@ -1,0 +1,2851 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year, Everyone</title>
+
+  <!-- Google Fonts: Cormorant Garamond (Serif) & Inter (Sans-Serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & CSS VARIABLES
+       ===================================================================== */
+    :root {
+      --bg-pure: #ffffff;
+      --bg-soft: #fafaf9;
+      --sage-pale: #eef2ed;
+      --sage-soft: #c8d3c5;
+      --sage-muted: #8fa18b;
+      --gray-warm: #78746f;
+      --gray-border: #e8e6e1;
+      --gray-text: #4a4743;
+      --rose-muted: #b07d7d;
+
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --ease-silky: cubic-bezier(0.22, 1, 0.36, 1);
+       --transition-page: 1.15s var(--ease-silky);
+  --transition-modal: 0.95s var(--ease-silky);
+  --transition-ui: 0.45s var(--ease-silky);
+}
+    /* Reset & Base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-pure);
+      color: var(--gray-text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: var(--font-sans);
+      outline: none;
+    }
+
+    /* Subtle Ambient Background & Corner Lily Decorations */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(238, 242, 237, 0.55) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(238, 242, 237, 0.5) 0%, transparent 45%),
+        var(--bg-pure);
+    }
+
+    .lily-corner {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.38;
+      transition: opacity 1s var(--ease-silky), transform 1.2s var(--ease-silky);
+    }
+
+    .lily-top-left {
+      top: -24px;
+      left: -24px;
+      width: clamp(180px, 28vw, 340px);
+      transform: rotate(-8deg);
+    }
+
+    .lily-bottom-right {
+      bottom: -28px;
+      right: -28px;
+      width: clamp(200px, 30vw, 380px);
+      transform: rotate(172deg);
+    }
+
+    /* View / Page Container System */
+    .app-container {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .view {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(18px);
+      transition:
+    opacity var(--transition-page),
+    transform var(--transition-page),
+    visibility var(--transition-page);
+      overflow-y: auto;
+    }
+
+    .view.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .view.leaving {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-14px);
+    }
+#view-code {
+  overflow: hidden;
+}
+/* Hilangkan blok/backdrop putih yang memotong bagian bawah */
+#view-code {
+  min-height: 100dvh;
+  background: transparent !important;
+}
+
+#view-code .view-backdrop,
+#view-code .bg-decor,
+#view-code .botanical-bg {
+  display: none !important;
+}
+
+/* Lapisan gambar cover di belakang halaman kode */
+#view-code::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: var(--cover-bg, none);
+  background-size: 112% 112%;
+  background-position: var(--parallax-x, 50%) var(--parallax-y, 50%);
+  background-repeat: no-repeat;
+  filter: blur(1px) saturate(0.92);
+  transform: scale(1.08); /* cegah tepi putih karena blur */
+  opacity: 0.52;
+  transition: background-position 0.45s var(--ease-silky);
+  pointer-events: none;
+}
+
+@media (hover: none), (max-width: 768px) {
+  #view-code::before {
+    background-size: cover;
+    background-position: center;
+    transition: none;
+  }
+}
+
+
+/* Lapisan kaca tipis di atas gambar biar kontrasnya aman */
+#view-code::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at center, rgba(250, 250, 249, 0.5) 0%, rgba(250, 250, 249, 0.46) 100%);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  pointer-events: none;
+}
+
+/* Pastikan kartu/isi di dalam #view-code duduk di atas background */
+#view-code > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Opsional: kartu inputnya dibuat semi-glass biar makin nyatu */
+#view-code .code-card,
+#view-code .card {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(200, 211, 197, 0.3);
+}
+
+    /* Soft Glassmorphism Backdrop Layer for Modal Views */
+    .view-backdrop {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      background-color: rgba(255, 255, 255, 0.42);
+    }
+.audio-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  background: rgba(250, 250, 249, 0.78);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+  opacity: 0;
+  visibility: hidden;
+   transition:
+    opacity var(--transition-modal),
+    visibility var(--transition-modal);
+}
+
+ .audio-modal-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.audio-modal-backdrop:not(.is-open):not(.is-closing),
+.lily-popup-backdrop:not(.is-open):not(.is-closing) {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+.audio-modal-backdrop.is-closing,
+.lily-popup-backdrop.is-closing {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.audio-modal-backdrop.is-closing .audio-modal-card,
+.lily-popup-backdrop.is-closing .lily-popup-card {
+  opacity: 0;
+  transform: translateY(12px) scale(0.985);
+}
+
+.audio-modal-card {
+  width: min(92vw, 410px);
+  background: var(--bg-pure) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(200, 211, 197, 0.65);
+  border-radius: 22px;
+  padding: 36px 30px 30px;
+  text-align: center;
+  box-shadow:
+    0 24px 60px rgba(120, 116, 111, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.92) inset;
+ opacity: 0;
+  transform: translateY(16px) scale(0.97);
+  transition:
+    transform var(--transition-modal),
+    opacity var(--transition-modal);
+}
+
+.audio-modal-backdrop.is-open .audio-modal-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.audio-modal-backdrop.is-closing .audio-modal-card {
+  opacity: 0;
+  transform: translateY(14px) scale(0.965);
+}
+/* Backdrop khusus Promise Popup: hitam pekat seperti Interlude */
+#promise-popup.audio-modal-backdrop {
+  background: radial-gradient(circle at center, rgba(16, 17, 22, 0.94) 0%, #040406 100%);
+  transition:
+    opacity 1.65s var(--ease-silky),
+    visibility 1.65s var(--ease-silky);
+}
+
+#promise-popup .promise-card {
+  position: relative;
+  overflow: hidden;
+  background: rgba(9, 10, 13, 0.96) !important;
+  border: 1px solid rgba(200, 211, 197, 0.28) !important;
+  box-shadow:
+    0 28px 90px rgba(0, 0, 0, 0.85),
+    0 0 40px rgba(143, 161, 139, 0.12) !important;
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
+ transition:
+    opacity 1.35s var(--ease-silky) 0.45s,
+    transform 1.35s var(--ease-silky) 0.45s;
+}
+
+#promise-popup.is-open .promise-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+#promise-popup.is-closing .promise-card {
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
+  transition-delay: 0s;
+}
+
+/* Scanline overlay brutal di dalam kartu promise */
+#promise-popup .promise-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  mix-blend-mode: overlay;
+  animation: scanRoll 5s linear infinite;
+}
+.audio-modal-backdrop.is-closing .audio-modal-card,
+#promise-popup.is-closing .promise-card {
+  opacity: 0 !important;
+  transform: translateY(14px) scale(0.965) !important;
+  transition:
+    opacity 0.85s var(--ease-silky) 0s,
+    transform 0.85s var(--ease-silky) 0s !important;
+}
+/* Glitch teks lebih brutal */
+#promise-popup.is-open .glitch-text {
+  position: relative;
+  animation: brutalTextGlitch 1.15s infinite steps(1, end);
+}
+
+#promise-popup.is-open .glitch-text::before,
+#promise-popup.is-open .glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+#promise-popup.is-open .glitch-text::before {
+  color: #ff3b6b;
+  z-index: -1;
+  animation: sliceRed 0.7s infinite steps(2, end);
+}
+
+#promise-popup.is-open .glitch-text::after {
+  color: #38f2ff;
+  z-index: -1;
+  animation: sliceCyan 0.85s infinite steps(2, end);
+}
+
+#promise-popup.is-open .glitch-btn {
+  animation: brutalBtnGlitch 1.4s infinite steps(2, end);
+}
+
+.glitch-btn.is-glitching {
+  animation: megaHardGlitch 0.14s linear 5 !important;
+}
+
+@keyframes scanRoll {
+  0% { transform: translateY(-12px); }
+  100% { transform: translateY(12px); }
+}
+
+@keyframes brutalTextGlitch {
+  0%, 74%, 100% {
+    transform: translate(0, 0) skewX(0deg);
+    filter: none;
+  }
+  76% {
+    transform: translate(-6px, -2px) skewX(-12deg);
+    filter: contrast(1.6);
+  }
+  79% {
+    transform: translate(7px, 2px) skewX(14deg);
+    filter: brightness(1.35);
+  }
+  82% {
+    transform: translate(-4px, 3px) skewX(-6deg);
+  }
+  85% {
+    transform: translate(5px, -1px) skewX(8deg);
+  }
+}
+
+@keyframes sliceRed {
+  0%, 65%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0, 0); }
+  68% { clip-path: inset(12% 0 58% 0); transform: translate(-8px, -1px); }
+  74% { clip-path: inset(64% 0 10% 0); transform: translate(7px, 1px); }
+  80% { clip-path: inset(35% 0 38% 0); transform: translate(-5px, 0); }
+}
+
+@keyframes sliceCyan {
+  0%, 60%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0, 0); }
+  63% { clip-path: inset(48% 0 22% 0); transform: translate(8px, 1px); }
+  71% { clip-path: inset(8% 0 70% 0); transform: translate(-7px, -1px); }
+  79% { clip-path: inset(76% 0 5% 0); transform: translate(6px, 0); }
+}
+
+@keyframes brutalBtnGlitch {
+  0%, 80%, 100% { transform: translate(0, 0) skewX(0deg); }
+  82% { transform: translate(-4px, 1px) skewX(-10deg); }
+  85% { transform: translate(4px, -2px) skewX(10deg); }
+  88% { transform: translate(-2px, 0) skewX(-4deg); }
+}
+
+@keyframes megaHardGlitch {
+  0%   { transform: translate(0, 0) skewX(0deg) scale(1); filter: hue-rotate(0deg) contrast(1); }
+  25%  { transform: translate(-10px, -4px) skewX(-18deg) scale(1.06); filter: hue-rotate(120deg) contrast(2); }
+  50%  { transform: translate(11px, 4px) skewX(20deg) scale(0.95); filter: hue-rotate(-140deg) contrast(2.2); }
+  75%  { transform: translate(-7px, 3px) skewX(-12deg) scale(1.03); filter: hue-rotate(220deg) contrast(1.8); }
+  100% { transform: translate(0, 0) skewX(0deg) scale(1); filter: hue-rotate(0deg) contrast(1); }
+}
+.audio-modal-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sage-muted);
+  margin-bottom: 10px;
+}
+
+.audio-modal-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 4vw, 2.15rem);
+  font-weight: 500;
+  color: var(--gray-text);
+  margin-bottom: 10px;
+}
+
+.audio-modal-desc {
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--gray-warm);
+  margin-bottom: 24px;
+}
+
+.audio-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+    /* =====================================================================
+       1. COVER PAGE (LANDING PAGE)
+       ===================================================================== */
+    #view-cover {
+      cursor: pointer;
+      user-select: none;
+      text-align: center;
+      gap: 32px;
+    }
+    #view-finale {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: clamp(32px, 7vh, 72px);
+      background-color: var(--bg-pure);
+       --parallax-x: 50%;
+  --parallax-y: 50%;
+  background-size: 115% 115%;
+  background-position: var(--parallax-x) var(--parallax-y);
+      background-repeat: no-repeat;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+    opacity var(--transition-page),
+    visibility var(--transition-page),
+    background-position 0.45s var(--ease-silky);
+      overflow: hidden;
+    }
+@media (hover: none), (max-width: 768px) {
+  #view-finale {
+    background-size: cover;
+    background-position: center;
+    transition:
+      opacity var(--transition-page),
+      visibility var(--transition-page);
+  }
+}
+    #view-finale::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: var(--bg-pure);
+      opacity: 1;
+      transition: opacity 2.2s var(--ease-silky);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #view-finale.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    #view-finale.reveal-bg::before {
+      opacity: 0;
+    }
+
+    #view-finale .cover-scrim {
+      display: block;
+      z-index: 1;
+    }
+
+    #view-finale .finale-replay-btn {
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 1.4s var(--ease-silky) 0.9s, transform 1.4s var(--ease-silky) 0.9s, color var(--transition-ui);
+    }
+
+    #view-finale.reveal-bg .finale-replay-btn {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .cover-frame {
+      width: min(86vw, 440px);
+      aspect-ratio: 4 / 5;
+      max-height: 60vh;
+      background-color: var(--bg-pure);
+      border: 1px solid var(--gray-border);
+      border-radius: 18px;
+      box-shadow:
+        0 20px 50px rgba(120, 116, 111, 0.05),
+        inset 0 0 0 8px var(--bg-pure),
+        inset 0 0 0 9px rgba(200, 211, 197, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.7s var(--ease-silky), box-shadow 0.7s var(--ease-silky);
+    }
+
+    #view-cover:hover .cover-frame {
+      transform: translateY(-3px);
+      box-shadow:
+        0 26px 60px rgba(120, 116, 111, 0.08),
+        inset 0 0 0 8px var(--bg-pure),
+        inset 0 0 0 9px rgba(200, 211, 197, 0.55);
+    }
+
+    .cover-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 24px;
+      color: var(--gray-warm);
+    }
+
+    .cover-placeholder svg {
+      width: 44px;
+      height: 44px;
+      opacity: 0.55;
+    }
+
+    .cover-placeholder-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gray-warm);
+      opacity: 0.85;
+    }
+
+    .press-to-start {
+      font-family: var(--font-serif);
+      font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gray-text);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 12px 24px;
+      animation: breatheFade 3.8s ease-in-out infinite;
+      transition: color var(--transition-ui), letter-spacing var(--transition-ui);
+    }
+
+    .press-to-start:hover {
+      color: var(--sage-muted);
+      letter-spacing: 0.26em;
+    }
+
+    @keyframes breatheFade {
+      0%, 100% {
+        opacity: 0.32;
+        transform: translateY(0px);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(-2px);
+      }
+    }
+    #view-cover.cover-full {
+  --parallax-x: 50%;
+  --parallax-y: 50%;
+  background-size: 115% 115%;
+  background-position: var(--parallax-x) var(--parallax-y);
+  background-repeat: no-repeat;
+  justify-content: flex-end;
+  padding-bottom: clamp(32px, 7vh, 72px);
+  transition: background-position 0.45s var(--ease-silky);
+}
+@media (hover: none), (max-width: 768px) {
+  #view-cover.cover-full {
+    background-size: cover;
+    background-position: center;
+    transition: none;
+  }
+}
+#view-cover .cover-scrim {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.08),
+    rgba(255, 255, 255, 0.45)
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+#view-cover.cover-full .cover-scrim {
+  display: block;
+}
+
+#view-cover.cover-full .cover-frame {
+  display: none;
+}
+
+#view-cover.cover-full .press-to-start {
+  position: relative;
+  z-index: 2;
+}
+#view-interlude {
+  background-color: #050507;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  /* Transisi lebih pelan saat redup dari letter ke hitam */
+  transition:
+    opacity 1.6s var(--ease-silky),
+    visibility 1.6s var(--ease-silky),
+    background-color 1.6s var(--ease-silky);
+}
+
+.interlude-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 4.2vw, 2.5rem);
+  letter-spacing: 0.08em;
+  color: #f4f7f2;
+  text-shadow:
+    0 0 10px rgba(238, 242, 237, 0.75),
+    0 0 24px rgba(200, 211, 197, 0.55),
+    0 0 42px rgba(143, 161, 139, 0.35);
+  min-height: 1.6em;
+}
+
+.interlude-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(6px);
+  filter: blur(3px);
+  transition:
+    opacity 0.9s var(--ease-silky),
+    transform 0.9s var(--ease-silky),
+    filter 0.9s var(--ease-silky);
+  white-space: pre;
+}
+
+.interlude-char.is-shown {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.interlude-hint {
+  margin-top: 32px;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(238, 242, 237, 0.45);
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-silky);
+}
+
+.interlude-hint.is-visible {
+  opacity: 1;
+}
+
+/* =====================================================================
+   PROMISE POPUP & GLITCH EFFECT
+   ===================================================================== */
+.promise-card {
+  background: rgba(12, 12, 15, 0.94) !important;
+  border: 1px solid rgba(200, 211, 197, 0.25) !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6) !important;
+}
+
+.promise-title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.5rem, 3.6vw, 2rem);
+  font-weight: 400;
+  color: #f4f7f2;
+  min-height: 2.8em;
+  margin-bottom: 24px;
+  text-shadow: 0 0 12px rgba(238, 242, 237, 0.45);
+}
+
+.promise-actions {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.8s var(--ease-silky), transform 0.8s var(--ease-silky);
+}
+
+.promise-actions.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.glitch-text {
+  animation: textGlitch 2.4s infinite steps(2, end);
+}
+
+.glitch-btn {
+  animation: btnGlitch 3.2s infinite;
+}
+
+.glitch-btn.is-glitching {
+  animation: hardGlitch 0.35s linear 2;
+}
+
+#btn-promise-yes {
+  background-color: rgba(238, 242, 237, 0.14);
+  border-color: rgba(200, 211, 197, 0.65);
+  color: #f4f7f2;
+}
+
+#btn-promise-yes:hover {
+  background-color: rgba(238, 242, 237, 0.24);
+}
+
+#btn-promise-no {
+  color: rgba(238, 242, 237, 0.65);
+}
+
+@keyframes textGlitch {
+  0%, 92%, 100% {
+    transform: translate(0);
+    text-shadow: 0 0 10px rgba(238, 242, 237, 0.45);
+  }
+  94% {
+    transform: translate(-2px, 1px);
+    text-shadow: -2px 0 rgba(255, 80, 120, 0.7), 2px 0 rgba(80, 240, 255, 0.7);
+  }
+  96% {
+    transform: translate(2px, -1px);
+    text-shadow: 2px 0 rgba(255, 80, 120, 0.7), -2px 0 rgba(80, 240, 255, 0.7);
+  }
+  98% {
+    transform: translate(-1px, 0);
+    text-shadow: -1px 0 rgba(255, 80, 120, 0.5), 1px 0 rgba(80, 240, 255, 0.5);
+  }
+}
+
+@keyframes btnGlitch {
+  0%, 94%, 100% { transform: translate(0); }
+  95% { transform: translate(-1.5px, 0.5px); }
+  97% { transform: translate(1.5px, -0.5px); }
+}
+
+@keyframes hardGlitch {
+  0%   { transform: translate(0); filter: hue-rotate(0deg); }
+  25%  { transform: translate(-4px, 2px); filter: hue-rotate(60deg); }
+  50%  { transform: translate(4px, -2px); filter: hue-rotate(-60deg); }
+  75%  { transform: translate(-2px, -1px); filter: hue-rotate(90deg); }
+  100% { transform: translate(0); filter: hue-rotate(0deg); }
+}
+
+
+    /* =====================================================================
+       2. INPUT KODE PAGE (GLASSMORPHISM CARD)
+       ===================================================================== */
+    .glass-card {
+      width: min(92vw, 430px);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(200, 211, 197, 0.55);
+      border-radius: 22px;
+      padding: 44px 34px 36px;
+      box-shadow:
+        0 24px 60px rgba(120, 116, 111, 0.07),
+        0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      text-align: center;
+      position: relative;
+      transition: transform var(--transition-ui), box-shadow var(--transition-ui);
+    }
+
+    .card-lily-emblem {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 14px;
+      opacity: 0.75;
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.8rem, 4vw, 2.2rem);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--gray-text);
+      margin-bottom: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.88rem;
+      font-weight: 300;
+      color: var(--gray-warm);
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .code-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .code-input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--gray-border);
+      background-color: rgba(255, 255, 255, 0.85);
+      font-size: 0.95rem;
+      letter-spacing: 0.16em;
+      text-align: center;
+      text-transform: uppercase;
+      color: var(--gray-text);
+      transition: border-color var(--transition-ui), box-shadow var(--transition-ui), background-color var(--transition-ui);
+    }
+
+    .code-input::placeholder {
+      text-transform: none;
+      letter-spacing: 0.04em;
+      color: #b0aca6;
+      font-weight: 300;
+    }
+
+    .code-input:focus {
+      border-color: var(--sage-soft);
+      background-color: var(--bg-pure);
+      box-shadow: 0 0 0 4px rgba(200, 211, 197, 0.25);
+    }
+
+    .code-input.error {
+      border-color: rgba(176, 125, 125, 0.65);
+      box-shadow: 0 0 0 4px rgba(176, 125, 125, 0.12);
+    }
+
+    .error-message {
+      min-height: 20px;
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--rose-muted);
+      letter-spacing: 0.02em;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.35s var(--ease-silky), transform 0.35s var(--ease-silky);
+    }
+
+    .error-message.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes subtleShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: subtleShake 0.42s ease;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 13px 24px;
+      border-radius: 12px;
+      border: 1px solid var(--sage-soft);
+      background-color: var(--sage-pale);
+      color: var(--gray-text);
+      font-size: 0.86rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition:
+        background-color var(--transition-ui),
+        border-color var(--transition-ui),
+        transform var(--transition-ui),
+        box-shadow var(--transition-ui);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #e2e8e0;
+      border-color: var(--sage-muted);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(143, 161, 139, 0.14);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: none;
+      color: var(--gray-warm);
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: color var(--transition-ui), background-color var(--transition-ui);
+    }
+
+    .btn-ghost:hover {
+      color: var(--gray-text);
+      background-color: rgba(238, 242, 237, 0.6);
+    }
+
+    .card-footer-link {
+      margin-top: 20px;
+      display: inline-block;
+    }
+
+    /* =====================================================================
+       3. LETTER PAGE (MODAL)
+       ===================================================================== */
+       /* =====================================================================
+   3B. LETTER PAGE — SPLIT LAYOUT (BG KIRI, WINDOW 3/4 KANAN)
+   ===================================================================== */
+       .letter-stage {
+      position: relative;
+      min-height: 260px;
+    }
+
+        .letter-modal .letter-header,
+    .letter-modal .letter-body,
+    .letter-modal .letter-actions {
+      opacity: 1;
+      transform: translateY(0);
+      filter: none;
+      transition:
+        opacity 1.6s var(--ease-silky),
+        transform 1.6s var(--ease-silky),
+        filter 1.6s var(--ease-silky);
+    }
+
+    .letter-modal.is-sealed .letter-header,
+    .letter-modal.is-sealed .letter-body,
+    .letter-modal.is-sealed .letter-actions {
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .letter-modal.is-revealing .letter-body {
+      transition-delay: 0.25s;
+    }
+
+    .letter-modal.is-revealing .letter-actions {
+      transition-delay: 0.65s;
+    }
+
+    .letter-stamp-gate {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 4;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+    opacity 0.9s var(--ease-silky),
+    visibility 0.9s var(--ease-silky),
+    transform 0.9s var(--ease-silky);
+}
+#view-letter:not(.active) .letter-stamp-gate {
+  display: none !important;
+  pointer-events: none !important;
+}
+.view:not(.active) {
+  pointer-events: none !important;
+}
+
+    .letter-modal.is-sealed .letter-stamp-gate {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .letter-modal:not(.is-sealed) .letter-stamp-gate {
+  transform: scale(1.04);
+}
+
+    .letter-stamp-btn {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 1.5px solid var(--sage-muted);
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), var(--sage-pale) 65%, var(--sage-soft) 100%);
+      box-shadow:
+        0 14px 32px rgba(120, 116, 111, 0.14),
+        inset 0 0 0 6px rgba(255, 255, 255, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      color: var(--gray-text);
+      transition: transform 0.45s var(--ease-silky), box-shadow 0.45s var(--ease-silky);
+    }
+
+    .letter-stamp-btn:hover {
+      transform: scale(1.05) rotate(-3deg);
+      box-shadow:
+        0 18px 38px rgba(143, 161, 139, 0.24),
+        inset 0 0 0 6px rgba(255, 255, 255, 0.75);
+    }
+
+    .letter-stamp-btn:active {
+      transform: scale(0.96);
+    }
+
+    .letter-stamp-glyph {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.8rem;
+      line-height: 1;
+      color: var(--gray-text);
+    }
+
+    .letter-stamp-label {
+      font-size: 0.66rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gray-warm);
+    }
+
+    .letter-stamp-hint {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.98rem;
+      color: var(--gray-warm);
+    }
+
+    .letter-word {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .letter-char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.28s var(--ease-silky), transform 0.28s var(--ease-silky);
+    }
+
+    .letter-char.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+#view-letter {
+  --parallax-x: 50%;
+  --parallax-y: 50%;
+  align-items: flex-end; /* dorong window surat ke kanan */
+  justify-content: center;
+  padding: clamp(18px, 3vw, 36px);
+  padding-right: clamp(18px, 4vw, 48px);
+  background-color: var(--bg-soft);
+  background-image: var(--letter-bg, none);
+  background-size: 115% 115%; /* ruang gerak parallax sama seperti cover */
+  background-position: var(--parallax-x) var(--parallax-y);
+  background-repeat: no-repeat;
+  transition:
+  opacity 1.1s var(--ease-silky),
+  transform 1.1s var(--ease-silky);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (hover: none), (max-width: 768px) {
+  #view-letter {
+    align-items: center;
+    padding: 20px 16px;
+    background-size: cover;
+    background-position: left top; /* tetap jaga karakter di kiri atas pada layar sempit */
+    transition: none;
+  }
+}
+
+#view-letter .letter-modal {
+  width: min(74vw, 900px); /* ~3/4 layar kanan */
+  max-height: 88vh;
+  margin-left: auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* Di layar HP / sempit, balik ke tengah supaya tidak kepotong */
+@media (max-width: 768px) {
+  #view-letter {
+    align-items: center;
+    padding: 20px 16px;
+    background-position: center top;
+  }
+
+  #view-letter .letter-modal {
+    width: min(94vw, 620px);
+    margin-left: 0;
+  }
+}
+
+/* =====================================================================
+   POP-UP ITEM ACQUIRED (SAMA PERSIS DENGAN DISCLAIMER MODAL)
+   ===================================================================== */
+.lily-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  background: rgba(250, 250, 249, 0.78);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+  opacity: 0;
+  visibility: hidden;
+   transition:
+    opacity var(--transition-modal),
+    visibility var(--transition-modal);
+}
+
+.lily-popup-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lily-popup-card {
+  width: min(92vw, 410px);
+  background: var(--bg-pure) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(200, 211, 197, 0.65);
+  border-radius: 22px;
+  padding: 36px 30px 30px;
+  text-align: center;
+  box-shadow:
+    0 24px 60px rgba(120, 116, 111, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.92) inset;
+     opacity: 0;
+  transform: translateY(14px) scale(0.98);
+  transition:
+    transform var(--transition-modal),
+    opacity var(--transition-modal);
+}
+
+.lily-popup-backdrop.is-open .lily-popup-card {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.lily-popup-icon {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 12px;
+  opacity: 0.9;
+}
+
+    .letter-modal {
+      width: min(92vw, 620px);
+      max-height: 86vh;
+      background-color: var(--bg-pure);
+      border: 1px solid var(--gray-border);
+      border-radius: 20px;
+      padding: clamp(32px, 5vw, 52px) clamp(24px, 5vw, 50px);
+      box-shadow:
+        0 28px 70px rgba(120, 116, 111, 0.09),
+        inset 0 0 0 10px var(--bg-pure),
+        inset 0 0 0 11px rgba(200, 211, 197, 0.42);
+      display: block; /* ubah dari flex ke block supaya scroll & footer ikut di paling bawah */
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .letter-header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--gray-border);
+    }
+
+    .letter-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--sage-muted);
+      margin-bottom: 8px;
+    }
+
+    .letter-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4.5vw, 2.75rem);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--gray-text);
+    }
+
+    .letter-subtitle {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.08rem;
+      color: var(--gray-warm);
+      margin-top: 4px;
+    }
+
+    .letter-body {
+      font-size: 0.96rem;
+      font-weight: 300;
+      line-height: 1.9;
+      color: var(--gray-text);
+      white-space: pre-line;
+      margin-bottom: 36px;
+      /* hapus flex: 1 dan min-height yang bikin teks nabrak tombol */
+    }
+
+    .letter-placeholder-box {
+      border: 1px dashed var(--sage-soft);
+      background-color: rgba(238, 242, 237, 0.28);
+      border-radius: 12px;
+      padding: 36px 24px;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--gray-warm);
+      line-height: 1.7;
+    }
+
+    .letter-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 20px;
+      padding-bottom: 8px;
+      border-top: 1px solid var(--gray-border);
+      flex-wrap: wrap;
+    }
+        .end-of-letter-btn {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.15rem;
+      letter-spacing: 0.14em;
+      color: var(--sage-muted);
+      background: transparent;
+      border: none;
+      padding: 8px 12px;
+      cursor: pointer;
+      animation: breatheFade 3.8s ease-in-out infinite;
+      transition: color var(--transition-ui), letter-spacing var(--transition-ui);
+    }
+
+    .end-of-letter-btn:hover {
+      color: var(--gray-text);
+      letter-spacing: 0.2em;
+    }
+
+
+    .letter-actions .btn-primary {
+      width: auto;
+      min-width: 170px;
+    }
+        .future-input-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 18px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--gray-border);
+      background-color: rgba(255, 255, 255, 0.72);
+    }
+
+    .future-prefix {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--sage-muted);
+      line-height: 1.5;
+      white-space: nowrap;
+      user-select: none;
+      padding-top: 2px;
+    }
+
+        .future-textarea {
+      flex: 1;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      padding: 0 0 0 2px !important;
+      margin: 0 !important;
+      font-family: var(--font-serif) !important;
+      font-style: italic;
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: var(--sage-muted);
+      text-transform: none !important;
+      letter-spacing: 0.03em !important;
+      text-align: left !important;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+    }
+
+    .future-textarea::placeholder {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: #b0aca6;
+      opacity: 0.85;
+    }
+
+
+
+    /* =====================================================================
+       4. COMIC PAGE (3 PAGES PER CODE)
+       ===================================================================== */
+    #view-comic {
+  padding: clamp(10px, 2vh, 22px) clamp(10px, 2vw, 24px);
+}
+    
+       .comic-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: min(98vw, 1140px);
+      height: 100%;
+      gap: 8px;
+    }
+
+    .comic-topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .comic-branch-tag {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      letter-spacing: 0.1em;
+      color: var(--gray-text);
+    }
+
+    .comic-frame-wrapper {
+      flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+    .comic-frame {
+     width: min(96vw, 90dvh, 1020px);
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1 / 1;
+      background-color: var(--bg-pure);
+      border: 1px solid var(--gray-border);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(120, 116, 111, 0.06);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .comic-slide {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transform: translateX(0);
+      transition:
+    opacity 0.85s var(--ease-silky),
+    transform 0.85s var(--ease-silky);
+}
+
+    .comic-slide.fading-out {
+      opacity: 0;
+  transform: translateX(-18px) scale(0.99);
+}
+
+    .comic-slide.fading-in-next {
+      opacity: 0;
+  transform: translateX(18px) scale(0.99);
+}
+
+    .comic-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background-color: var(--bg-pure);
+      display: block;
+    }
+
+    .comic-placeholder {
+      padding: 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      color: var(--gray-warm);
+    }
+
+    .comic-placeholder-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--gray-warm);
+    }
+
+    .comic-placeholder-sub {
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #a9a49e;
+    }
+
+    .comic-caption {
+      font-size: 0.86rem;
+      font-weight: 300;
+      color: var(--gray-warm);
+      text-align: center;
+      min-height: 20px;
+      font-style: italic;
+      transition:
+      opacity 0.75s var(--ease-silky),
+      transform 0.75s var(--ease-silky);
+    }
+    .comic-caption.is-fading {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+    .comic-controls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn-nav {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--gray-border);
+      background-color: var(--bg-pure);
+      color: var(--gray-text);
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      min-width: 122px;
+      transition: all var(--transition-ui);
+    }
+
+    .btn-nav:hover:not(:disabled) {
+      background-color: var(--sage-pale);
+      border-color: var(--sage-soft);
+      transform: translateY(-1px);
+    }
+
+    .btn-nav:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .page-indicator {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .page-counter {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      letter-spacing: 0.12em;
+      color: var(--gray-text);
+    }
+
+    .page-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--gray-border);
+      cursor: pointer;
+      transition: background-color var(--transition-ui), transform var(--transition-ui);
+    }
+
+    .dot.active {
+      background-color: var(--sage-muted);
+      transform: scale(1.3);
+    }
+
+    .comic-bottom-links {
+      margin-top: 4px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Mobile Refinements */
+    @media (max-width: 520px) {
+      .glass-card {
+        padding: 36px 24px 28px;
+      }
+
+      .letter-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+
+      .letter-actions .btn-primary {
+        width: 100%;
+      }
+
+      .btn-nav {
+        min-width: 104px;
+        padding: 10px 12px;
+        font-size: 0.76rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Pale Sage Glow -->
+  <div class="ambient-canvas" aria-hidden="true"></div>
+
+  <!-- Minimalist Lily Flower SVG — Top Left Corner -->
+  <svg class="lily-corner lily-top-left" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M22 18C68 38 112 78 134 134" stroke="#8fa18b" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M134 134C108 102 68 88 32 96C58 118 96 132 134 134Z" fill="#eef2ed" stroke="#8fa18b" stroke-width="1"/>
+    <path d="M134 134C122 92 126 52 148 22C162 56 156 98 134 134Z" fill="#eef2ed" stroke="#8fa18b" stroke-width="1"/>
+    <path d="M134 134C158 100 194 78 230 76C208 108 172 128 134 134Z" fill="#eef2ed" stroke="#8fa18b" stroke-width="1"/>
+    <path d="M134 134C104 154 78 186 70 222C102 204 126 172 134 134Z" stroke="#c8d3c5" stroke-width="1"/>
+    <path d="M134 134C152 168 172 198 168 232C146 202 132 168 134 134Z" stroke="#c8d3c5" stroke-width="1"/>
+    <!-- Delicate Stamens -->
+    <path d="M134 134L114 106" stroke="#78746f" stroke-width="0.7" stroke-linecap="round"/>
+    <circle cx="113" cy="105" r="2" fill="#c8d3c5"/>
+    <path d="M134 134L138 96" stroke="#78746f" stroke-width="0.7" stroke-linecap="round"/>
+    <circle cx="138" cy="95" r="2" fill="#c8d3c5"/>
+    <path d="M134 134L162 110" stroke="#78746f" stroke-width="0.7" stroke-linecap="round"/>
+    <circle cx="163" cy="109" r="2" fill="#c8d3c5"/>
+  </svg>
+
+  <!-- Minimalist Lily Flower SVG — Bottom Right Corner -->
+  <svg class="lily-corner lily-bottom-right" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M22 18C68 38 112 78 134 134" stroke="#8fa18b" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M134 134C108 102 68 88 32 96C58 118 96 132 134 134Z" fill="#eef2ed" stroke="#8fa18b" stroke-width="1"/>
+    <path d="M134 134C122 92 126 52 148 22C162 56 156 98 134 134Z" fill="#eef2ed" stroke="#8fa18b" stroke-width="1"/>
+    <path d="M134 134C158 100 194 78 230 76C208 108 172 128 134 134Z" fill="#eef2ed" stroke="#8fa18b" stroke-width="1"/>
+    <path d="M134 134C104 154 78 186 70 222C102 204 126 172 134 134Z" stroke="#c8d3c5" stroke-width="1"/>
+    <path d="M134 134C152 168 172 198 168 232C146 202 132 168 134 134Z" stroke="#c8d3c5" stroke-width="1"/>
+    <path d="M134 134L114 106" stroke="#78746f" stroke-width="0.7" stroke-linecap="round"/>
+    <circle cx="113" cy="105" r="2" fill="#c8d3c5"/>
+    <path d="M134 134L138 96" stroke="#78746f" stroke-width="0.7" stroke-linecap="round"/>
+    <circle cx="138" cy="95" r="2" fill="#c8d3c5"/>
+    <path d="M134 134L162 110" stroke="#78746f" stroke-width="0.7" stroke-linecap="round"/>
+    <circle cx="163" cy="109" r="2" fill="#c8d3c5"/>
+  </svg>
+<audio id="bgm-audio" src="./lagu-tiga.mp3" loop preload="auto"></audio>
+<div
+  class="audio-modal-backdrop is-open"
+  id="audio-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="audio-modal-title"
+>
+  <div class="audio-modal-card">
+    <div class="audio-modal-eyebrow">DISCLAIMER</div>
+    <h2 class="audio-modal-title" id="audio-modal-title">Best Experienced with Sound</h2>
+    <p class="audio-modal-desc">
+      This experience includes a background music. Turn your volume on for a warmer atmosphere.
+    </p>
+    <div class="audio-modal-actions">
+      <button type="button" class="btn-primary" id="btn-audio-accept">
+        I understand
+      </button>
+      <button type="button" class="btn-ghost" id="btn-audio-skip">
+        Continue without audio
+      </button>
+    </div>
+  </div>
+</div>
+<!-- Pop-up "New Item Acquired" saat masuk ke halaman Letter -->
+<div
+  class="lily-popup-backdrop"
+  id="lily-popup"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="lily-popup-title"
+>
+  <div class="lily-popup-card">
+    <svg class="lily-popup-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 38C24 28 24 18 24 10" stroke="#8fa18b" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M24 28C16 26 10 20 8 12C15 14 21 20 24 28Z" fill="#eef2ed" stroke="#8fa18b" stroke-width="1.1"/>
+      <path d="M24 28C32 26 38 20 40 12C33 14 27 20 24 28Z" fill="#eef2ed" stroke="#8fa18b" stroke-width="1.1"/>
+      <path d="M24 24C21 17 21 10 24 6C27 10 27 17 24 24Z" fill="#ffffff" stroke="#8fa18b" stroke-width="1.1"/>
+    </svg>
+    <div class="audio-modal-eyebrow">NEW ITEM OBTAINED</div>
+    <h2 class="audio-modal-title" id="lily-popup-title">You received a Lily!!</h2>
+    <p class="audio-modal-desc">
+      A keepsake, tucked between the pages—meant only for you to read.
+    </p>
+    <div class="audio-modal-actions">
+      <button type="button" class="btn-primary" id="btn-lily-popup-close">
+        Keep &amp; Read Letter
+      </button>
+    </div>
+  </div>
+</div>
+<!-- Pop-up 1: Pertanyaan setelah Halaman Komik 2/3 -->
+<div class="audio-modal-backdrop" id="future-popup" role="dialog" aria-modal="true" aria-labelledby="future-popup-title">
+  <div class="audio-modal-card">
+    <div class="audio-modal-eyebrow">SO, TELL ME</div>
+    <h2 class="audio-modal-title" id="future-popup-title">What is your biggest dream?</h2>
+    <p class="audio-modal-desc">Write it down, just for yourself.</p>
+          <div class="future-input-row">
+      <span class="future-prefix" aria-hidden="true">One day, I'll</span>
+      <textarea
+        id="future-input"
+        class="code-input future-textarea"
+        rows="2"
+        placeholder="travel all over the world, i'll collect all kind of herbs and make the best medicine in the whole world!"
+      ></textarea>
+    </div>
+
+    <div class="audio-modal-actions">
+      <button type="button" class="end-of-letter-btn" id="btn-future-submit">
+        I've decided.
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Pop-up 2: Penutup & Download Foto setelah Halaman Komik 3/3 -->
+<div class="audio-modal-backdrop" id="end-popup" role="dialog" aria-modal="true" aria-labelledby="end-popup-title">
+  <div class="audio-modal-card">
+    <div class="audio-modal-eyebrow">FINALE</div>
+    <h2 class="audio-modal-title" id="end-popup-title">One Last Time</h2>
+    <p class="audio-modal-desc">Do you wish to end the experience?</p>
+    <div class="audio-modal-actions">
+      <button type="button" class="btn-primary" id="btn-end-yes">
+        Yes
+      </button>
+      <button type="button" class="btn-ghost" id="btn-end-no">
+        No
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="audio-modal-backdrop" id="promise-popup" role="dialog" aria-modal="true" aria-labelledby="promise-text">
+  <div class="audio-modal-card promise-card">
+    <h2 class="promise-title glitch-text" id="promise-text" data-text="Promise me you'll be here next year too?"></h2>
+    <div class="audio-modal-actions promise-actions" id="promise-actions">
+      <button type="button" class="btn-primary glitch-btn" id="btn-promise-yes">
+        Yes
+      </button>
+      <button type="button" class="btn-ghost glitch-btn" id="btn-promise-no">
+        No
+      </button>
+    </div>
+  </div>
+</div>
+
+
+  <!-- Main Application Container -->
+  <main class="app-container">
+
+    <!-- ================================================================
+         VIEW 1: COVER PAGE (LANDING PAGE)
+         ================================================================ -->
+    <section id="view-cover" class="view active" aria-label="Halaman Cover">
+      <div class="cover-scrim" aria-hidden="true"></div>
+      <div class="cover-frame" id="cover-image-container">
+        <!-- Rendered dynamically from STORY_DATA.coverImage -->
+      </div>
+      <button type="button" class="press-to-start" id="btn-start">
+        Press to Start
+      </button>
+    </section>
+
+    <!-- ================================================================
+         VIEW 2: INPUT KODE (BRANCHING PAGE)
+         ================================================================ -->
+    <section id="view-code" class="view view-backdrop" aria-label="Halaman Input Kode">
+      <div class="glass-card" id="code-card">
+        <svg class="card-lily-emblem" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M24 38C24 28 24 18 24 10" stroke="#8fa18b" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M24 28C16 26 10 20 8 12C15 14 21 20 24 28Z" fill="#eef2ed" stroke="#8fa18b" stroke-width="1"/>
+          <path d="M24 28C32 26 38 20 40 12C33 14 27 20 24 28Z" fill="#eef2ed" stroke="#8fa18b" stroke-width="1"/>
+          <path d="M24 24C21 17 21 10 24 6C27 10 27 17 24 24Z" stroke="#8fa18b" stroke-width="1"/>
+        </svg>
+
+        <h1 class="card-title">Secret Code</h1>
+        <p class="card-subtitle">
+          You didn't forget it, did you?
+        </p>
+
+        <form class="code-form" id="code-form" autocomplete="off">
+          <input
+            type="text"
+            id="code-input"
+            class="code-input"
+            placeholder="Type it here >:3"
+            aria-label="Kode rahasia"
+          />
+          <div class="error-message" id="code-error" role="alert">
+            This code doesn't seem to belong to me.
+          </div>
+          <button type="submit" class="btn-primary">
+            Enter Code
+          </button>
+        </form>
+
+        <button type="button" class="btn-ghost card-footer-link" id="btn-back-to-cover">
+          Give up
+        </button>
+      </div>
+    </section>
+
+    <!-- ===============Lanjutkan=================================================
+         VIEW 3: LETTER MODAL (SURAT)
+         ================================================================ -->
+    <section id="view-letter" class="view view-backdrop" aria-label="Halaman Surat">
+            <article class="letter-modal is-sealed" id="letter-modal">
+        <div class="letter-stamp-gate" id="letter-stamp-gate">
+          <button
+            type="button"
+            class="letter-stamp-btn"
+            id="btn-open-letter-stamp"
+            aria-label="Buka segel surat"
+          >
+            <span class="letter-stamp-glyph">L</span>
+            <span class="letter-stamp-label">Break Seal</span>
+          </button>
+          <span class="letter-stamp-hint">Press the stamp to open the letter</span>
+        </div>
+
+        <header class="letter-header">
+          <div class="letter-eyebrow">A Letter For You</div>
+          <h2 class="letter-title" id="letter-title">EVERHOME</h2>
+          <p class="letter-subtitle" id="letter-subtitle"></p>
+        </header>
+
+        <div class="letter-body" id="letter-content">
+          <!-- Populated dynamically from STORY_DATA.branches[activeCode] -->
+        </div>
+
+        <footer class="letter-actions">
+          <button type="button" class="btn-ghost" id="btn-change-code">
+            ←
+          </button>
+
+          <button type="button" class="end-of-letter-btn" id="btn-to-comic">
+            End of letter
+          </button>
+        </footer>
+      </article>
+    </section>
+
+    <!-- ================================================================
+         VIEW 4: COMIC PAGE (3 PAGES PER CODE)
+         ================================================================ -->
+    <section id="view-comic" class="view view-backdrop" aria-label="Halaman Komik">
+      <div class="comic-shell">
+        <div class="comic-topbar">
+          <button type="button" class="btn-ghost" id="btn-back-to-letter">
+            Letter
+          </button>
+          <div class="comic-branch-tag" id="comic-branch-tag">EVERHOME</div>
+        </div>
+
+        <div class="comic-frame-wrapper">
+          <div class="comic-frame">
+            <div class="comic-slide" id="comic-slide">
+              <!-- Populated dynamically for page 1, 2, or 3 -->
+            </div>
+          </div>
+        </div>
+
+        <p class="comic-caption" id="comic-caption"></p>
+
+        <div class="comic-controls">
+          <button type="button" class="btn-nav" id="btn-comic-prev">
+            ← Back
+          </button>
+
+          <div class="page-indicator">
+            <span class="page-counter" id="comic-counter">1 / 3</span>
+            <div class="page-dots" id="comic-dots" aria-label="Indikator halaman">
+              <span class="dot active" data-index="0"></span>
+              <span class="dot" data-index="1"></span>
+              <span class="dot" data-index="2"></span>
+            </div>
+          </div>
+
+          <button type="button" class="btn-nav" id="btn-comic-next">
+            Next →
+          </button>
+        </div>
+
+      </div>
+    </section>
+    <!-- ================================================================
+         VIEW 5: FINALE PAGE (SETELAH YES / JUST END)
+         ================================================================ -->
+    <section id="view-finale" class="view" aria-label="Halaman Penutup">
+      <div class="cover-scrim" aria-hidden="true"></div>
+      <button type="button" class="press-to-start finale-replay-btn" id="btn-replay">
+        REPLAY ↺
+      </button>
+    </section>
+<section id="view-interlude" class="view" aria-hidden="true">
+  <div class="interlude-stage" id="interlude-stage">
+    <p class="interlude-text" id="interlude-text"></p>
+    <span class="interlude-hint" id="interlude-hint">tap anywhere to continue</span>
+  </div>
+</section>
+
+  </main>
+
+  <script>
+    /* =====================================================================
+       STORY_DATA CONFIGURATION
+       ---------------------------------------------------------------------
+       Ubah konten di bawah ini untuk menambahkan gambar cover, isi surat,
+       dan link/path gambar 3 halaman komik untuk masing-masing kode.
+       ===================================================================== */
+    const STORY_DATA = {
+      // Isi dengan URL atau path file gambar cover (contoh: "assets/cover.jpg")
+      coverImage: "./Illustration114.png",
+      letterBgImage: "./Illustration115.png", // nanti isi contoh: "./letter-bg.png"
+      keepsakePhoto: "./foto-kenangan.png",
+      finaleImages: {
+        legacy: "./Illustration114.png", // PNG penutup untuk 6 kode lama (yang di-rename)
+        newGroup: "./Illustration115.png"   // PNG penutup untuk 4 kode baru
+      },
+
+      // 6 Cabang Kode Rahasia (pencocokan tidak sensitif huruf besar/kecil)
+      branches: {
+        "VEMEHORE": {
+          title: "NAFEEZA",
+          subtitle: "Shines like a precious jewel woven with light and grace",
+          // [Tulis isi surat lengkap untuk VEMEHORE di dalam `letterBody`]
+          letterPlaceholder: "Dear, Nafeeza",
+          letterBody: `Dear Nafeeza,
+
+When I first met you, I thought you were a nice person, although perhaps a little stiff. And well, turns out I wasn't entirely wrong, lemao. You're incredibly intelligent, creative, and someone who seems to like keeping things simple. But I suppose there's a much softer side to you that not everyone gets to see. You're actually much more affectionate than you let people believe, and I'm glad I got to know that side of you.
+
+Do you remember that little paper ring you gave me on my birthday back in high school? There was a letter inside, where you wrote about how you liked my smile and even my cringe-worthy jokes. I don't think you realised how much that meant to me back then. Your words made me appreciate those little things about myself a bit more, and I guess they helped me become more comfortable with being myself. It's funny how a tiny letter like that could stick with me for so long, huh?
+
+And of course, I can't leave out all those Discord calls with you and za gang. There were days when coming home from school felt exhausting, and joining the voice channel was honestly one of the things I looked forward to. Somehow, having everyone there made things feel a little less lonely. I hope you know that you've become part of that little home for me, too.
+
+Anyway, there's something I want you to remember. You don't always have to deal with everything by yourself, okay? You don't have to pretend you're fine all the time or push yourself just because you think you have to. You've got us, you know? The five other people in Kururin aren't just here for the fun and silly moments. We're here for the difficult ones, too. So don't hesitate to reach out whenever you need someone. You don't always have to figure things out alone, Peja. We're in this together, alright?
+
+ALSO, PLEASE TAKE BETTER CARE OF YOURSELF. Stop staying up until ungodly hours, eat your meals properly, and PLEASE TAKE A SHOWER MORE OFTEN. You're way too lazy for your own good, aiya. LMAO. I'm kidding (mostly), but seriously, I hope you get a little better at looking after yourself this year. Don't keep putting yourself last, alright?
+
+I hope university treats you well, too. May accounting be merciful, your assignments be manageable, and your dream of studying abroad finally come true. I still remember you mentioning Australia, and I really hope you get another chance to go after that dream. You deserve to have things work out for you, Peja.
+
+And please, do find someone who treats you wonderfully, or perhaps even better than Nagato ever could. I'm sure you know what I mean. (I'm only saying this for your own good, obviously.)
+
+Jokes aside, I really do hope this year brings you plenty of good things. I hope you stay healthy, stay safe, and find happiness in whatever you choose to pursue. And whenever things get a little difficult, I hope you won't be too hard on yourself. You don't have to have everything figured out just yet.
+
+And above all, I hope the days ahead will be kinder to you. May you find peace with everything you've had to leave behind, and may the things that once hurt you no longer hold you back from moving forward. I hope you'll never lose sight of the dreams you hold close to your heart, no matter how distant they may seem. And after all the kindness, love, and light you've given to the people around you, I hope life finds its way to give some of that back to you, too. May you walk into each new day with a little less fear, a little more hope, and the reassurance that there are still so many beautiful things waiting for you.
+
+I'm glad I met you, Nafeeza. And I'm glad that, after all these years, we're still here, making more memories together. I'll always be wishing you the best, wherever life takes you.
+
+Happy New Year, Peja <3
+
+With love,
+Nasywa
+
+
+
+`,
+          comicPages: [
+  { src: "./piza-1.png", caption: "Right To Left" },
+  { src: "./piza-2.png", caption: "Right To Left" },
+  { src: "./piza-3.png", caption: "Right To Left" }
+]
+
+        },
+        "WOLFGREAT": {
+          title: "VIA",
+          subtitle: "A path woven with endless possibilities, leading towards horizons yet unseen",
+          letterPlaceholder: "[Isi surat untuk AFTERGLOW di sini]",
+          letterBody: `Dear Via,
+
+Where do I even begin with you? You're genuinely one of the cutest people I've ever met, and I don't think you realise just how much I adore having you around. You've been such a wonderful part of my high school years and everything that came after, and I'm really glad we got to know each other.
+
+I also don't think I've ever properly thanked you for all the help you've given me. From helping me understand school subjects I couldn't quite wrap my head around to that SNBT book you gave me, you've helped me more than you probably realise. I still think about how much that book helped me along the way, and now that I'm finally here at UPNVJ, I can't help but feel grateful that you were part of that journey. Thank you, really.
+
+And of course, there's the countless Discord calls. At this point, I think you've earned the title of Kururin's official VC security guard. But jokes aside, I'm always glad to find you there, whether we're talking about something or simply doing our own things while staying in the call. Oh, and all those Miku goodies you've given me! YOU'VE SPOILED ME WAY TOO MUCH. I LOVE THEM, AND I LOVE YOU FOR IT. <3
+
+But there's something I want you to remember, too. I know you love taking opportunities and giving things your best, and I really admire that about you. However, please don't push yourself too hard. Between university assignments, all those UKM responsibilities (HOW MANY HAVE YOU JOINED AT THIS POINT???), and everything else, I hope you remember that you're allowed to slow down. You don't have to take every opportunity that comes your way, and you don't have to exhaust yourself just to make the most of everything. Sometimes, taking a break is just as important as getting things done.
+
+And please remember that you have us, too. Kururin isn't just here for the silly conversations and late-night VC sessions. We're here when things get difficult, too. So if something's bothering you, or if you simply need someone to listen, don't hesitate to tell us. You don't have to keep everything to yourself. We're in this together, alright?
+
+ALSO, PLEASE EAT PROPERLY, SLEEP AT REASONABLE HOURS, AND TAKE A SHOWER MORE OFTEN. I AM BEGGING YOU. And perhaps cut down on those questionable internet activities while you're at it. LMAOOO. I love you, but your lifestyle sometimes concerns me greatly.
+
+Anyway, I hope university treats you kindly this year. I hope your efforts pay off, your responsibilities become a little more manageable, and you still get plenty of time to enjoy the things you love. Don't let assignments and organisational responsibilities take up your entire life, please. There's so much more waiting for you outside all that work.
+
+And above all, I hope the days ahead will be kinder to you. May you find peace with everything you've had to leave behind, and may the things that once hurt you no longer hold you back from moving forward. I hope you'll never lose sight of the dreams you hold close to your heart, no matter how distant they may seem. And after all the kindness, love, and light you've given to the people around you, I hope life finds its way to give some of that back to you, too. May you walk into each new day with a little less fear, a little more hope, and the reassurance that there are still so many beautiful things waiting for you.
+
+I'm really glad I met you, Via. Thank you for all the little and not-so-little things you've done for me. I hope you know how much you're appreciated and how many people are genuinely happy to have you around.
+
+I'll always be cheering you on, wherever life takes you. Please take care of yourself, okay?
+
+Happy New Year, Via <3
+
+With love,
+Nasywa
+`,
+          comicPages: [
+  { src: "./pia-1.png", caption: "Right To Left" },
+  { src: "./pia-2.png", caption: "Right To Left" },
+  { src: "./pia-3.png", caption: "Right To Left" }
+]
+        },
+        "TALCONLES": {
+          title: "ADIVA",
+          subtitle: "A graceful soul, carrying a beauty that speaks without words",
+          letterPlaceholder: "[Isi surat untuk CONSTELLA di sini]",
+          letterBody: `Dear Adiva,
+
+You know, I think one of the things I appreciate most about you is how cheerful you are. You're always so good at lightening the mood and making things feel a little less serious. I really like that about you, and I hope you never lose that little spark of yours. The world could always use a little more of that, don't you think?
+
+But there's something else I've noticed about you, too. You tend to overthink things a lot, and sometimes it feels like you put everyone else's feelings before your own. I hope you know that you don't always have to do that. You don't have to make sure everyone else is okay at the expense of your own happiness. It's okay to say no, to take a step back, and to choose yourself sometimes. Being considerate of others doesn't mean you have to forget about yourself.
+
+And please, don't be too hard on yourself whenever things don't go as planned. I hope you learn to give yourself the same patience and understanding that you so easily give to other people. You deserve that, too.
+
+I'm also hoping you keep pursuing the things you want and enjoy. You already have things you're working towards, and I genuinely hope you get to see them through. Don't let overthinking or the pressure to meet everyone's expectations get in the way of that. Take your time, enjoy the process, and remember that you don't have to rush everything.
+
+ALSO, PLEASE TAKE CARE OF YOUR HEALTH. Eat properly, get enough sleep, and STOP STAYING UP SO LATE. AND FOR THE LOVE OF EVERYTHING, PLEASE DON'T DRINK TOO MUCH TEH PUCUK. LMAOOO. I swear, I have to put that in writing because someone has to remind you.
+
+Jokes aside, I hope this year is kind to you. I hope you get plenty of reasons to laugh, opportunities to do the things you genuinely love, and enough time to rest without feeling guilty about it. And whenever things get a little too overwhelming, I hope you remember that you don't have to figure everything out on your own. You've got people who care about you, so don't hesitate to lean on them.
+
+And above all, I hope the days ahead will be kinder to you. May you find peace with everything you've had to leave behind, and may the things that once hurt you no longer hold you back from moving forward. I hope you'll never lose sight of the dreams you hold close to your heart, no matter how distant they may seem. And after all the kindness, love, and light you've given to the people around you, I hope life finds its way to give some of that back to you, too. May you walk into each new day with a little less fear, a little more hope, and the reassurance that there are still so many beautiful things waiting for you.
+
+I'm really glad to have you around, Diva. Keep being your cheerful self, but don't forget to take care of the person behind all that laughter, too. You deserve just as much happiness as you bring to everyone else.
+
+Happy New Year, Adiva! Take care, okay? <3
+
+With love,
+Nasywa
+`,
+          comicPages: [
+  { src: "./adiva-1.png", caption: "Right To Left" },
+  { src: "./adiva-2.png", caption: "Right To Left" },
+  { src: "./adiva-3.png", caption: "Right To Left" }
+]
+        },
+        "REMEOVER": {
+          title: "TALITHA",
+          subtitle: "A gentle bloom, forever holding the beauty of new beginnings",
+          letterPlaceholder: "[Isi surat untuk EVERMORE di sini]",
+          letterBody: `Dear Talitha,
+
+I don't think I say this enough, but you're genuinely one of the kindest people I've ever known. You're so thoughtful, caring, and always seem to find a way to help the people around you. And honestly, I really, really admire that about you.
+
+I still remember how you helped me through so many difficult subjects back in high school. Biology, maths, and pretty much every other subject I struggled with—somehow, you were always there to teach me, share your notes, and make sure I actually understood the material. I don't think I would've made it through some of those lessons without you, lemao. I'm incredibly grateful for everything you've done for me, and I hope you know that.
+
+But there's something I've wanted to tell you, too. I wish you'd be a little more selfish sometimes. I know you often call yourself selfish, but honestly, I don't think you're nearly as selfish as you make yourself out to be. You spend so much time worrying about other people's feelings, sometimes I wonder if you leave enough room to consider your own. You deserve to put yourself first sometimes, Talitha. You deserve to say no, to choose what makes you happy, and to do things simply because you want to.
+
+And please, don't feel like you have to keep everything to yourself. I know things at home can be difficult sometimes, and I might not always know what you're going through, but I hope you remember that you don't have to face everything alone. Whether it's me, the group, or someone else you trust, I hope you'll let yourself talk about what's bothering you. You don't have to wait until things become unbearable to reach out. Please don't keep blaming yourself for everything, either. Not everything is your fault, and you don't have to carry every burden on your own.
+
+If you're ever unsure about what you want for yourself, then take your time figuring it out! Try things, explore your interests, and find the things that genuinely make you happy. You don't always have to choose what everyone else expects of you. I want you to have a life that feels like it's truly yours.
+
+ALSO, I THINK IT'S REALLY CUTE THAT WE STILL HAVE MATCHING PROFILE PICTURES. Hehe. I hope we get to keep doing that for a long, long time. It's a silly little thing, but I genuinely love it.
+
+I love you, Talitha, and I hope you know how much I respect and appreciate you. You deserve the same kindness and consideration that you so freely give to everyone else. Please don't forget that, okay?
+
+I hope this coming year brings you more reasons to smile, more chances to discover what you truly want, and people who make you feel safe enough to be yourself. Whatever happens, I hope you remember that you're not alone.
+
+And above all, I hope the days ahead will be kinder to you. May you find peace with everything you've had to leave behind, and may the things that once hurt you no longer hold you back from moving forward. I hope you'll never lose sight of the dreams you hold close to your heart, no matter how distant they may seem. And after all the kindness, love, and light you've given to the people around you, I hope life finds its way to give some of that back to you, too. May you walk into each new day with a little less fear, a little more hope, and the reassurance that there are still so many beautiful things waiting for you.
+
+Happy New Year, Talitha. Take care of yourself, alright? <3
+
+With love,
+Nasywa
+`,
+          comicPages: [
+  { src: "./tdhs-1.png", caption: "Right To Left" },
+  { src: "./tdhs-2.png", caption: "Right To Left" },
+  { src: "./tdhs-3.png", caption: "Right To Left" }
+]
+        },
+        "CAELOS": {
+          title: "TALITHA",
+          subtitle: "A little wonder, whose presence brings warmth to the hearts around her",
+          letterPlaceholder: "[Isi surat untuk SOLACE di sini]",
+          letterBody: `Dear Talitha,
+
+First of all, I just want to say how glad I am that we became friends. You're such a silly person, and honestly, I really do enjoy having you around. Your jokes, no matter how cringe they might be, never fail to make things a little more entertaining. I love how cheerful and funny you can be, and I'm really grateful that I get to know this side of you.
+
+But there's something I've been wanting to tell you, and I hope you'll take it to heart.
+
+I hope you'll learn to be a little kinder to yourself. I don't know everything that's going on in your mind, nor do I know all the things you've been keeping to yourself. But sometimes, I wish you wouldn't be so hard on yourself. You don't have to constantly question your worth, and you don't have to hide every part of yourself that you think others might not understand.
+
+I hope you'll allow yourself to be more honest about what you feel, even when it's difficult. You don't always have to pretend that everything is fine. It's okay to rely on other people. It's okay to ask for help, to be a little selfish, and even to inconvenience someone sometimes. Especially us! We're your friends, aren't we? You don't have to earn the right to be cared for by always being easy to deal with.
+
+And if there's ever something weighing on your mind, I hope you'll consider sharing it with us, or at least with someone you genuinely trust. You don't have to tell us everything, and you don't have to force yourself to open up before you're ready. I just hope you won't feel that you have to carry everything alone. Whatever it is, I hope you remember that you have people who are willing to listen.
+
+I wish you nothing but good things in the coming year. I hope you'll always be blessed with good health, that whatever difficulties you're facing will gradually find their way to a resolution, and that the things you've been hoping for will come closer to you. I hope life becomes a little gentler, and that you find more reasons to feel happy and confident in yourself.
+
+Thank you for being my friend, Talitha. Thank you for letting me be a part of your life, for all the silly moments, and for simply being you. I might not always know what's going on behind that cheerful exterior of yours, but please know that I care about you, and I genuinely respect you. I'm really glad you're here.
+
+You are not alone, alright? And you never have to pretend to be someone else around us.
+
+And above all, I hope the days ahead will be kinder to you. May you find peace with everything you've had to leave behind, and may the things that once hurt you no longer hold you back from moving forward. I hope you'll never lose sight of the dreams you hold close to your heart, no matter how distant they may seem. And after all the kindness, love, and light you've given to the people around you, I hope life finds its way to give some of that back to you, too. May you walk into each new day with a little less fear, a little more hope, and the reassurance that there are still so many beautiful things waiting for you.
+
+Happy New Year, Talitha. I hope this year treats you kindly. Please take care of yourself. <3
+
+With love,
+Nasywa
+`,
+          comicPages: [
+  { src: "./tesen-1.png", caption: "Right To Left" },
+  { src: "./tesen-2.png", caption: "Right To Left" },
+  { src: "./tesen-3.png", caption: "Right To Left" }
+]
+        },
+        "TARSADA": {
+          title: "AD ASTRA",
+          subtitle: "Through the stillness, toward the stars",
+          letterPlaceholder: "[Isi surat untuk AD ASTRA di sini]",
+          letterBody: ``,
+          comicPages: [{ src: "", caption: "" }, { src: "", caption: "" }, { src: "", caption: "" }]
+        },
+        // 4 Kode Baru
+        "VEEIRER": {
+          title: "VEEIRER",
+          subtitle: "",
+          letterPlaceholder: "[Isi surat untuk VEEIRER di sini]",
+          letterBody: ``,
+          comicPages: [{ src: "", caption: "" }, { src: "", caption: "" }, { src: "", caption: "" }]
+        },
+        "MEGAFIRATE": {
+          title: "MEGAFIRATE",
+          subtitle: "",
+          letterPlaceholder: "[Isi surat untuk MEGAFIRATE di sini]",
+          letterBody: ``,
+          comicPages: [{ src: "", caption: "" }, { src: "", caption: "" }, { src: "", caption: "" }]
+        },
+        "MOTEMEN": {
+          title: "MOTEMEN",
+          subtitle: "",
+          letterPlaceholder: "[Isi surat untuk MOTEMEN di sini]",
+          letterBody: ``,
+          comicPages: [{ src: "", caption: "" }, { src: "", caption: "" }, { src: "", caption: "" }]
+        },
+        "SILANERET": {
+          title: "SILANERET",
+          subtitle: "",
+          letterPlaceholder: "[Isi surat untuk SILANERET di sini]",
+          letterBody: ``,
+          comicPages: [{ src: "", caption: "" }, { src: "", caption: "" }, { src: "", caption: "" }]
+        }
+      }
+    };
+
+    /* =====================================================================
+       APPLICATION STATE & DOM REFERENCES
+       ===================================================================== */
+    const state = {
+      currentView: "cover",
+      activeCode: null,
+      comicIndex: 0
+    };
+
+    const views = {
+      cover: document.getElementById("view-cover"),
+      code: document.getElementById("view-code"),
+      letter: document.getElementById("view-letter"),
+      comic: document.getElementById("view-comic"),
+      interlude: document.getElementById("view-interlude"),
+      finale: document.getElementById("view-finale")
+    };
+
+    const coverImageContainer = document.getElementById("cover-image-container");
+    const btnStart = document.getElementById("btn-start");
+    const bgmAudio = document.getElementById("bgm-audio");
+    const btnReplay = document.getElementById("btn-replay");
+
+function startMusic() {
+  if (!bgmAudio) return;
+  bgmAudio.volume = 1.0; // volume lembut (0.0 - 1.0)
+  bgmAudio.play().catch(() => {});
+}
+const audioModal = document.getElementById("audio-modal");
+const btnAudioAccept = document.getElementById("btn-audio-accept");
+const btnAudioSkip = document.getElementById("btn-audio-skip");
+
+function closeAudioModal(withMusic) {
+  if (withMusic) {
+    startMusic();
+  }
+  closeModalEl(audioModal);
+}
+const viewInterlude = document.getElementById("view-interlude");
+viewInterlude?.addEventListener("click", () => {
+  if (state.currentView !== "interlude") return;
+  clearInterludeTimers();
+  goToFinalePage();
+});
+
+
+btnAudioAccept?.addEventListener("click", () => closeAudioModal(true));
+btnAudioSkip?.addEventListener("click", () => closeAudioModal(false));
+
+    const codeCard = document.getElementById("code-card");
+    const codeForm = document.getElementById("code-form");
+    const codeInput = document.getElementById("code-input");
+    const codeError = document.getElementById("code-error");
+    const btnBackToCover = document.getElementById("btn-back-to-cover");
+
+    const letterTitle = document.getElementById("letter-title");
+    const letterSubtitle = document.getElementById("letter-subtitle");
+    const letterContent = document.getElementById("letter-content");
+    const btnChangeCode = document.getElementById("btn-change-code");
+    const btnToComic = document.getElementById("btn-to-comic");
+ const letterModal = document.getElementById("letter-modal");
+    const btnOpenLetterStamp = document.getElementById("btn-open-letter-stamp");
+
+    const comicBranchTag = document.getElementById("comic-branch-tag");
+    const comicSlide = document.getElementById("comic-slide");
+    const comicCaption = document.getElementById("comic-caption");
+    const comicCounter = document.getElementById("comic-counter");
+    const comicDots = document.querySelectorAll("#comic-dots .dot");
+    const btnComicPrev = document.getElementById("btn-comic-prev");
+    const btnComicNext = document.getElementById("btn-comic-next");
+    const btnBackToLetter = document.getElementById("btn-back-to-letter");
+    const btnComicToCover = document.getElementById("btn-comic-to-cover");
+    const futurePopup = document.getElementById("future-popup");
+const futureInput = document.getElementById("future-input");
+const btnFutureSubmit = document.getElementById("btn-future-submit");
+
+const endPopup = document.getElementById("end-popup");
+const btnEndYes = document.getElementById("btn-end-yes");
+const btnEndNo = document.getElementById("btn-end-no");
+
+const promisePopup = document.getElementById("promise-popup");
+const promiseText = document.getElementById("promise-text");
+const promiseActions = document.getElementById("promise-actions");
+const btnPromiseYes = document.getElementById("btn-promise-yes");
+const btnPromiseNo = document.getElementById("btn-promise-no");
+
+const savedAnswers = JSON.parse(localStorage.getItem("lily_future_answers") || "{}");
+
+const MODAL_FADE_MS = 950;
+
+function openModalEl(el) {
+  if (!el) return;
+  clearTimeout(el._closeTimer);
+  el.classList.remove("is-closing");
+  el.style.display = "flex";
+  el.setAttribute("aria-hidden", "false");
+
+  // Paksa browser menghitung display: flex dulu sebelum menambah .is-open
+  void el.offsetWidth;
+
+  requestAnimationFrame(() => {
+    el.classList.add("is-open");
+  });
+}
+
+
+function closeModalEl(el, onAfterClose) {
+  if (!el) return;
+  clearTimeout(el._closeTimer);
+  el.classList.remove("is-open");
+  el.classList.add("is-closing");
+  el.setAttribute("aria-hidden", "true");
+
+  el._closeTimer = setTimeout(() => {
+    el.classList.remove("is-closing");
+    el.style.display = "none";
+    if (typeof onAfterClose === "function") onAfterClose();
+  }, MODAL_FADE_MS);
+}
+
+
+function downloadKeepsake() {
+  const url = STORY_DATA.branches[state.activeCode]?.keepsakePhoto || STORY_DATA.keepsakePhoto;
+  if (!url || !url.trim()) return;
+  const a = document.createElement("a");
+  a.href = url.trim();
+  a.download = url.split("/").pop() || "keepsake.png";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+    const NEW_CODE_GROUP = new Set(["VEEIRER", "MEGAFIRATE", "MOTEMEN", "SILANERET"]);
+
+    function goToFinalePage() {
+      const finaleEl = views.finale;
+      if (!finaleEl) return;
+
+      const isNewGroup = NEW_CODE_GROUP.has(state.activeCode);
+      const finaleImg = isNewGroup
+        ? STORY_DATA.finaleImages.newGroup
+        : STORY_DATA.finaleImages.legacy;
+
+      // Reset ke putih dulu sebelum transisi
+      finaleEl.classList.remove("reveal-bg");
+      finaleEl.style.backgroundImage = finaleImg ? `url("${finaleImg}")` : "none";
+
+      codeInput.value = "";
+      markComicAsSeen();
+switchView("finale");
+
+
+      // Beri jeda putih dulu, baru fade-in gambar & tombol REPLAY ↺ pelan-pelan
+      setTimeout(() => {
+        requestAnimationFrame(() => {
+          finaleEl.classList.add("reveal-bg");
+        });
+      }, 650);
+    }
+
+    btnReplay?.addEventListener("click", () => {
+      views.finale?.classList.remove("reveal-bg");
+      switchView("cover");
+    });
+
+
+// Submit jawaban "I've decided." -> simpan & lanjut ke halaman 3
+const FUTURE_PREFIX = "One day, I'll";
+const DREAM_SHEET_URL = "https://script.google.com/macros/s/AKfycbxLXqNzoARg7J4sbercRdbCODbhidnYThDoARo2LdohiN2MtOyhQHQubTYhqeeWZyvS/exec";
+
+function sendDreamToSheet(payload) {
+   if (!DREAM_SHEET_URL || DREAM_SHEET_URL.includes("TEMPEL_")) return;
+
+  fetch(DREAM_SHEET_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
+    keepalive: true
+  }).catch(() => {});
+}
+
+btnFutureSubmit?.addEventListener("click", () => {
+  const continuation = futureInput.value.trim();
+  const fullAnswer = continuation ? `${FUTURE_PREFIX} ${continuation}` : "";
+
+  if (state.activeCode) {
+    savedAnswers[state.activeCode] = fullAnswer;
+    localStorage.setItem("lily_future_answers", JSON.stringify(savedAnswers));
+  }
+
+  if (continuation) {
+    sendDreamToSheet({
+      submittedAt: new Date().toISOString(),
+      code: state.activeCode || "UNKNOWN",
+      dream: fullAnswer,
+      userAgent: navigator.userAgent
+    });
+  }
+
+  closeModalEl(futurePopup);
+  renderComicPage(2, "next");
+});
+
+// End popup: Yes -> tutup popup, lalu buka Promise popup
+btnEndYes?.addEventListener("click", () => {
+  closeModalEl(endPopup, () => {
+    openPromisePopup();
+  });
+});
+
+// End popup: No -> tutup popup, user tetap di komik
+btnEndNo?.addEventListener("click", () => {
+  closeModalEl(endPopup);
+});
+
+// Promise popup: Yes -> berakhir di finale
+btnPromiseYes?.addEventListener("click", () => {
+  clearPromiseTimers();
+  closeModalEl(promisePopup, () => {
+    goToFinalePage();
+  });
+});
+// Promise popup: No -> glitch lalu berubah jadi "Yes", klik kedua ke finale
+btnPromiseNo?.addEventListener("click", () => {
+  if (!promiseNoTransformed) {
+    promiseNoTransformed = true;
+    btnPromiseNo.classList.add("is-glitching");
+    setTimeout(() => {
+      btnPromiseNo.textContent = "Yes";
+      btnPromiseNo.className = "btn-primary glitch-btn";
+      btnPromiseNo.style.backgroundColor = "rgba(238, 242, 237, 0.14)";
+      btnPromiseNo.style.borderColor = "rgba(200, 211, 197, 0.65)";
+      btnPromiseNo.style.color = "#f4f7f2";
+    }, 220);
+    setTimeout(() => {
+      btnPromiseNo.classList.remove("is-glitching");
+    }, 780);
+    return;
+  }
+
+  clearPromiseTimers();
+  closeModalEl(promisePopup, () => {
+    goToFinalePage();
+  });
+});
+
+
+    const lilyPopup = document.getElementById("lily-popup");
+const btnLilyPopupClose = document.getElementById("btn-lily-popup-close");
+
+
+btnLilyPopupClose?.addEventListener("click", () => closeModalEl(lilyPopup));
+
+// Terapkan background halaman letter jika sudah diisi
+if (STORY_DATA.letterBgImage && STORY_DATA.letterBgImage.trim()) {
+  document.documentElement.style.setProperty(
+    "--letter-bg",
+    `url("${STORY_DATA.letterBgImage.trim()}")`
+  );
+}
+
+    /* =====================================================================
+       INITIALIZATION: RENDER COVER
+       ===================================================================== */
+           [lilyPopup, futurePopup, endPopup, promisePopup].forEach((el) => {
+      if (!el) return;
+      el.classList.remove("is-open");
+      el.setAttribute("aria-hidden", "true");
+      el.style.display = "none";
+    });
+
+    function renderCover() {
+  const imageUrl = STORY_DATA.coverImage && STORY_DATA.coverImage.trim();
+
+  if (imageUrl) {
+    views.cover.style.backgroundImage = `url("${imageUrl}")`;
+    views.cover.classList.add("cover-full");
+    coverImageContainer.innerHTML = "";
+    document.documentElement.style.setProperty("--cover-bg", `url("${imageUrl}")`);
+  } else {
+    views.cover.style.backgroundImage = "";
+    views.cover.classList.remove("cover-full");
+    document.documentElement.style.removeProperty("--cover-bg");
+    coverImageContainer.innerHTML = `
+      <div class="cover-placeholder">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M24 38C24 28 24 18 24 10" stroke="#8fa18b" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M24 28C16 26 10 20 8 12C15 14 21 20 24 28Z" fill="#eef2ed" stroke="#8fa18b" stroke-width="1"/>
+          <path d="M24 28C32 26 38 20 40 12C33 14 27 20 24 28Z" fill="#eef2ed" stroke="#8fa18b" stroke-width="1"/>
+          <path d="M24 24C21 17 21 10 24 6C27 10 27 17 24 24Z" stroke="#8fa18b" stroke-width="1"/>
+        </svg>
+        <span class="cover-placeholder-label">[ Area Ilustrasi / Foto Cover ]</span>
+      </div>
+    `;
+  }
+}
+(function initCoverParallax() {
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isTouchDevice = window.matchMedia("(hover: none)").matches;
+  if (prefersReducedMotion || isTouchDevice) return;
+
+  let targetX = 50;
+  let targetY = 50;
+  let currentX = 50;
+  let currentY = 50;
+  let rafId = null;
+
+  const strength = 14; // seberapa jauh gambar bergeser (dalam %)
+
+  function updateParallax() {
+    currentX += (targetX - currentX) * 0.16;
+    currentY += (targetY - currentY) * 0.16;
+
+    const x = `${currentX.toFixed(2)}%`;
+    const y = `${currentY.toFixed(2)}%`;
+
+    document.documentElement.style.setProperty("--parallax-x", x);
+    document.documentElement.style.setProperty("--parallax-y", y);
+
+    if (views.cover && views.cover.classList.contains("cover-full")) {
+      views.cover.style.setProperty("--parallax-x", x);
+      views.cover.style.setProperty("--parallax-y", y);
+    }
+     if (views.letter) {
+      views.letter.style.setProperty("--parallax-x", x);
+      views.letter.style.setProperty("--parallax-y", y);
+    }
+    if (views.finale) {
+      views.finale.style.setProperty("--parallax-x", x);
+      views.finale.style.setProperty("--parallax-y", y);
+    }
+
+    if (Math.abs(targetX - currentX) > 0.02 || Math.abs(targetY - currentY) > 0.02) {
+      rafId = requestAnimationFrame(updateParallax);
+    } else {
+      rafId = null;
+    }
+  }
+
+  window.addEventListener("pointermove", (e) => {
+       const isCoverActive = state.currentView === "cover" && views.cover?.classList.contains("cover-full");
+    const isCodeActive = state.currentView === "code";
+    const isLetterActive = state.currentView === "letter";
+    const isFinaleActive = state.currentView === "finale";
+    if (!isCoverActive && !isCodeActive && !isLetterActive && !isFinaleActive) return;
+
+    const normX = (e.clientX / window.innerWidth - 0.5) * 2;
+    const normY = (e.clientY / window.innerHeight - 0.5) * 2;
+
+    targetX = 50 - normX * strength;
+    targetY = 50 - normY * strength;
+
+    if (!rafId) {
+      rafId = requestAnimationFrame(updateParallax);
+    }
+  });
+
+  window.addEventListener("mouseleave", () => {
+    targetX = 50;
+    targetY = 50;
+    if (!rafId) rafId = requestAnimationFrame(updateParallax);
+  });
+})();
+
+    /* =====================================================================
+       SMOOTH VIEW TRANSITION CONTROLLER
+       ===================================================================== */
+    function switchView(targetName) {
+  if (state.currentView === targetName) return;
+
+  const currentEl = views[state.currentView];
+  const nextEl = views[targetName];
+
+  currentEl.classList.remove("active");
+  currentEl.classList.add("leaving");
+
+  setTimeout(() => {
+    currentEl.classList.remove("leaving");
+    nextEl.classList.add("active");
+    state.currentView = targetName;
+
+    if (targetName === "code") {
+      setTimeout(() => codeInput.focus(), 350);
+    }
+  }, 650);
+}
+
+
+    /* =====================================================================
+       LETTER RENDERER
+       ===================================================================== */
+      
+    function renderLetter(branchKey) {
+  const data = STORY_DATA.branches[branchKey];
+
+  letterTitle.textContent = data.title;
+  letterSubtitle.textContent = data.subtitle || "";
+
+  letterModal?.classList.remove("is-revealing");
+  letterModal?.classList.add("is-sealed");
+
+  if (data.letterBody && data.letterBody.trim() !== "") {
+    letterContent.innerHTML = "";
+    letterContent.textContent = data.letterBody;
+  } else {
+    letterContent.innerHTML = `
+      <div class="letter-placeholder-box">
+        ${data.letterPlaceholder}
+      </div>
+    `;
+  }
+}
+
+    /* =====================================================================
+       COMIC RENDERER (3 PAGES PER CODE)
+       ===================================================================== */
+    function renderComicPage(index, direction = "next") {
+      const data = STORY_DATA.branches[state.activeCode];
+      const total = data.comicPages.length;
+      const safeIndex = Math.max(0, Math.min(index, total - 1));
+      const page = data.comicPages[safeIndex];
+
+      state.comicIndex = safeIndex;
+      comicBranchTag.textContent = data.title;
+
+      // Subtle fade-out before swapping content
+      comicSlide.classList.add("fading-out");
+      comicCaption.classList.add("is-fading");
+
+      setTimeout(() => {
+        if (page.src && page.src.trim() !== "") {
+          comicSlide.innerHTML = `<img src="${page.src}" alt="Halaman Komik ${safeIndex + 1} - ${data.title}" />`;
+        } else {
+          comicSlide.innerHTML = `
+            <div class="comic-placeholder">
+              <div class="comic-placeholder-text">[ Halaman Komik ${safeIndex + 1}/${total} - ${data.title} ]</div>
+              <div class="comic-placeholder-sub">Placeholder Portrait 3:4</div>
+            </div>
+          `;
+        }
+
+        comicCaption.textContent = page.caption || "";
+        comicCounter.textContent = `${safeIndex + 1} / ${total}`;
+
+        comicDots.forEach((dot, i) => {
+          dot.classList.toggle("active", i === safeIndex);
+        });
+
+       btnComicPrev.disabled = safeIndex === 0;
+
+if (safeIndex === total - 1) {
+  btnComicNext.disabled = false;
+  btnComicNext.textContent = "The beginning of new year!";
+  btnComicNext.className = "end-of-letter-btn";
+} else {
+  btnComicNext.disabled = false;
+  btnComicNext.textContent = "Next →";
+  btnComicNext.className = "btn-nav";
+}
+
+        comicSlide.classList.remove("fading-out");
+        comicSlide.classList.add("fading-in-next");
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            comicSlide.classList.remove("fading-in-next");
+            comicCaption.classList.remove("is-fading");
+          });
+        });
+      }, 450);
+    }
+const COMIC_SEEN_KEY = "lily_comic_seen_v1";
+const INTERLUDE_MESSAGE = "I feel there's more to it..";
+
+let interludeTimers = [];
+let interludeReadyToSkip = false;
+
+function hasSeenComicOnce() {
+  try {
+    return localStorage.getItem(COMIC_SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markComicAsSeen() {
+  try {
+    localStorage.setItem(COMIC_SEEN_KEY, "1");
+  } catch {
+    // abaikan jika storage diblokir
+  }
+}
+
+function clearInterludeTimers() {
+  interludeTimers.forEach((id) => clearTimeout(id));
+  interludeTimers = [];
+}
+
+function playInterludeTypewriter() {
+  const textEl = document.getElementById("interlude-text");
+  const hintEl = document.getElementById("interlude-hint");
+  if (!textEl) return;
+
+  clearInterludeTimers();
+  interludeReadyToSkip = false;
+  textEl.innerHTML = "";
+  hintEl?.classList.remove("is-visible");
+
+  const chars = [...INTERLUDE_MESSAGE];
+  const stepMs = 155; // sangat pelan per huruf
+
+  chars.forEach((ch, idx) => {
+    const span = document.createElement("span");
+    span.className = "interlude-char";
+    span.textContent = ch;
+    textEl.appendChild(span);
+
+    const t = setTimeout(() => {
+      span.classList.add("is-shown");
+    }, 350 + idx * stepMs);
+    interludeTimers.push(t);
+  });
+
+  const doneTimer = setTimeout(() => {
+    interludeReadyToSkip = true;
+    hintEl?.classList.add("is-visible");
+  }, 350 + chars.length * stepMs + 500);
+  interludeTimers.push(doneTimer);
+}
+let promiseTimers = [];
+let promiseNoTransformed = false;
+
+function clearPromiseTimers() {
+  promiseTimers.forEach((id) => clearTimeout(id));
+  promiseTimers = [];
+}
+
+function openPromisePopup() {
+  clearPromiseTimers();
+  promiseNoTransformed = false;
+
+  if (btnPromiseNo) {
+    btnPromiseNo.textContent = "No";
+    btnPromiseNo.className = "btn-ghost glitch-btn";
+  }
+  promiseActions?.classList.remove("is-visible");
+  if (promiseText) promiseText.innerHTML = "";
+
+  openModalEl(promisePopup);
+
+  const msg = "Promise me you'll be here next year too?";
+  const chars = [...msg];
+  const stepMs = 110;
+
+   chars.forEach((ch, idx) => {
+    const span = document.createElement("span");
+    span.className = "interlude-char";
+    span.textContent = ch;
+    promiseText?.appendChild(span);
+
+    const t = setTimeout(() => {
+      span.classList.add("is-shown");
+    }, 1450 + idx * stepMs);
+    promiseTimers.push(t);
+  });
+
+  const showBtnsTimer = setTimeout(() => {
+    promiseActions?.classList.add("is-visible");
+  }, 1450 + chars.length * stepMs + 550);
+  promiseTimers.push(showBtnsTimer);
+}
+
+    /* =====================================================================
+       EVENT LISTENERS
+       ===================================================================== */
+    // 1. Cover -> Code Input
+    views.cover.addEventListener("click", () => {
+  switchView("code");
+});
+btnStart.addEventListener("click", (e) => {
+  e.stopPropagation();
+  switchView("code");
+});
+
+    // 2. Code Input -> Letter (Case-insensitive validation)
+    codeForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const normalized = codeInput.value.trim().toUpperCase().replace(/\s+/g, " ");
+
+      if (Object.prototype.hasOwnProperty.call(STORY_DATA.branches, normalized)) {
+        codeError.classList.remove("visible");
+        codeInput.classList.remove("error");
+        state.activeCode = normalized;
+        state.comicIndex = 0;
+
+        renderLetter(normalized);
+        switchView("letter");
+        setTimeout(() => openModalEl(lilyPopup), 900);
+      } else {
+        codeInput.classList.add("error");
+        codeError.classList.add("visible");
+        codeCard.classList.remove("shake");
+        void codeCard.offsetWidth; // Reflow to re-trigger animation
+        codeCard.classList.add("shake");
+      }
+    });
+
+    codeInput.addEventListener("input", () => {
+      if (codeError.classList.contains("visible")) {
+        codeError.classList.remove("visible");
+        codeInput.classList.remove("error");
+      }
+    });
+
+    btnBackToCover.addEventListener("click", () => switchView("cover"));
+
+    // 3. Letter Actions
+    btnOpenLetterStamp?.addEventListener("click", () => {
+  if (!letterModal) return;
+  letterModal.classList.remove("is-sealed");
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      letterModal.classList.add("is-revealing");
+    });
+  });
+});
+
+    btnChangeCode.addEventListener("click", () => {
+  letterModal?.classList.remove("is-revealing");
+  switchView("code");
+});
+btnToComic?.addEventListener("click", () => {
+  if (!state.activeCode) return;
+
+  if (hasSeenComicOnce()) {
+    switchView("interlude");
+    setTimeout(playInterludeTypewriter, 1400);
+  } else {
+    renderComicPage(0, "next");
+    switchView("comic");
+  }
+});
+
+
+
+    // 4. Comic Navigation
+    btnComicPrev.addEventListener("click", () => {
+      if (state.comicIndex > 0) renderComicPage(state.comicIndex - 1, "prev");
+    });
+
+    btnComicNext.addEventListener("click", () => {
+  const total = STORY_DATA.branches[state.activeCode].comicPages.length;
+
+  // Dari halaman 2/3 -> munculkan pop-up input dulu
+  if (state.comicIndex === 1) {
+  const previous = savedAnswers[state.activeCode] || "";
+  futureInput.value = previous.startsWith(FUTURE_PREFIX)
+    ? previous.slice(FUTURE_PREFIX.length).trimStart()
+    : previous;
+  openModalEl(futurePopup);
+  return;
+}
+
+
+  // Di halaman 3/3 -> klik "The beginning of 2027" -> munculkan pop-up penutup
+  if (state.comicIndex === total - 1) {
+    openModalEl(endPopup);
+    return;
+  }
+
+  // Halaman lainnya (1/3 -> 2/3)
+  if (state.comicIndex < total - 1) {
+    renderComicPage(state.comicIndex + 1, "next");
+  }
+});
+
+
+    comicDots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const targetIdx = Number(dot.dataset.index);
+        if (targetIdx !== state.comicIndex) renderComicPage(targetIdx);
+      });
+    });
+
+    btnBackToLetter.addEventListener("click", () => switchView("letter"));
+    
+
+    // Boot
+    renderCover();
+  </script>
+</body>
+</html>
